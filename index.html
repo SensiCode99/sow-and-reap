@@ -460,6 +460,56 @@ function maybeAI(){
   }, 650);
 }
 
+/* ================= AI — the Rival Gardener =================
+   Heuristic sower. Scores each legal move on: seeds banked into
+   the basket, captures, earning an extra turn, setting up a
+   future capture — and (on Sharp) not handing you a capture.   */
+function sowEvaluateMove(state, pit, sharp){
+  var p = state.turn;
+  var myStore = sowStoreIdx(p);
+  var before = state.board[myStore];
+  var r = sowApplyMove(state, pit);
+  var score = 0;
+  score += (r.board[myStore] - before) * 10;   // banked seeds (incl. captures & sweep)
+  score += r.captured * 6;                      // captures sting extra
+  if (r.extraTurn) score += 7;                  // sow again
+  if (r.over) score += (r.winner === p ? 60 : (r.winner === -1 ? 5 : -60));
+  if (!r.over){
+    // setup: an empty own pit facing a loaded opposite pit is a trap waiting
+    var pits = sowSidePits(p);
+    for (var k = 0; k < pits.length; k++){
+      if (r.board[pits[k]] === 0 && r.board[12 - pits[k]] >= 3) score += 3;
+    }
+    if (sharp){
+      // peek at the rival's best reply capture and flinch away from it
+      var reply = { board: r.board, turn: 1 - p, over: false, winner: null };
+      var replies = sowLegalMoves(reply, 1 - p);
+      var worst = 0;
+      for (var q = 0; q < replies.length; q++){
+        var rr = sowApplyMove(reply, replies[q]);
+        if (rr.captured > worst) worst = rr.captured;
+      }
+      score -= worst * 5;
+    }
+  }
+  return score;
+}
+function sowChooseAiMove(state, difficulty){
+  var moves = sowLegalMoves(state, state.turn);
+  if (!moves.length) return null;
+  var sharp = difficulty === 'hard';
+  var best = null, bestScore = -Infinity;
+  for (var k = 0; k < moves.length; k++){
+    var s = sowEvaluateMove(state, moves[k], sharp);
+    if (!sharp) s += Math.random() * 14;   // Gentle Rival daydreams a little
+    if (s > bestScore){ bestScore = s; best = moves[k]; }
+  }
+  if (!sharp && Math.random() < 0.15){
+    return moves[Math.floor(Math.random() * moves.length)];  // occasional pure whim
+  }
+  return best;
+}
+
 /* ================= controls ================= */
 function newGame(){
   game = sowNewState();
