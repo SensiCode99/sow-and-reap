@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sow &amp; Reap — a garden Mancala</title>
+<meta name="description" content="Sow & Reap: classic Kalah Mancala reskinned into a garden. Sow seeds down the rows, capture your rival's rows, fill your harvest basket.">
+<style>
+  :root{
+    --wood:#8a5a2b; --wood-dark:#6e451f; --wood-light:#a9743a;
+    --soil:#3d2b18; --soil-edge:#2c1e10;
+    --leaf:#4e7a3a; --leaf-bright:#6da34e;
+    --cream:#f7ecd2; --ink:#2e2117;
+    --gold:#e9b949;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:Georgia,'Times New Roman',serif;
+    background:linear-gradient(180deg,#2f4423 0%,#47632f 55%,#5a7d3c 100%);
+    color:var(--cream); min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    padding:14px 10px 30px;
+  }
+  header{text-align:center; margin-bottom:6px;}
+  h1{margin:2px 0 0; font-size:clamp(26px,6vw,40px); letter-spacing:1px; color:var(--cream); text-shadow:0 2px 0 rgba(0,0,0,.35);}
+  h1 .seed-ico{font-size:.85em;}
+  .tagline{margin:2px 0 8px; font-style:italic; opacity:.9; font-size:clamp(13px,3.4vw,16px);}
+  .controls{
+    display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center;
+    margin:6px 0 10px; font-size:15px;
+  }
+  .controls .group{
+    background:rgba(0,0,0,.25); border:1px solid rgba(247,236,210,.25);
+    border-radius:999px; padding:4px; display:flex; gap:4px; align-items:center;
+  }
+  .controls button{
+    font-family:inherit; font-size:15px; cursor:pointer;
+    border:1px solid transparent; background:transparent; color:var(--cream);
+    padding:7px 14px; border-radius:999px; min-height:40px;
+  }
+  .controls button.on{background:var(--gold); color:var(--ink); font-weight:bold;}
+  .controls button:active{transform:scale(.96);}
+  .controls button.utility{background:rgba(0,0,0,.25); border-color:rgba(247,236,210,.25);}
+  #message{
+    min-height:26px; text-align:center; font-size:clamp(15px,4vw,19px);
+    margin:2px 0 10px; color:#ffe9a8; text-shadow:0 1px 0 rgba(0,0,0,.4);
+    padding:0 8px;
+  }
+  /* ---------- board ---------- */
+  #board{
+    width:min(96vw,680px);
+    background:linear-gradient(160deg,var(--wood-light),var(--wood) 45%,var(--wood-dark));
+    border-radius:22px; padding:14px;
+    box-shadow:0 14px 34px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.18), inset 0 -3px 0 rgba(0,0,0,.3);
+    display:grid;
+    grid-template-columns:0.85fr repeat(6, 1fr) 0.85fr;
+    grid-template-rows:auto auto auto auto;
+    gap:10px;
+    position:relative;
+  }
+  #labelTop{grid-row:1;}
+  #labelBottom{grid-row:4;}
+  .side-label{
+    grid-column:1 / -1; display:flex; justify-content:space-between; align-items:baseline;
+    font-size:clamp(13px,3.6vw,16px); padding:0 4px;
+  }
+  .side-label .who{font-weight:bold; letter-spacing:.4px;}
+  .side-label .basket-count{font-variant-numeric:tabular-nums; background:rgba(0,0,0,.3); padding:2px 10px; border-radius:999px;}
+  .side-label.active .who{color:var(--gold);}
+  .side-label.active .who::after{content:" — tending now 🌱";}
+  .store{
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    background:radial-gradient(ellipse at 50% 30%, #57401f, var(--soil) 70%);
+    border:3px solid var(--soil-edge); border-radius:46% 46% 48% 48% / 30% 30% 40% 40%;
+    min-height:150px; padding:10px 2px; position:relative;
+    box-shadow:inset 0 8px 16px rgba(0,0,0,.55);
+  }
+  #store-top{grid-column:1; grid-row:2 / 4;}
+  #store-bottom{grid-column:8; grid-row:2 / 4;}
+  .store .store-name{font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:.85; text-align:center;}
+  .store .store-count{font-size:26px; font-weight:bold; color:var(--gold); line-height:1; margin:2px 0 4px;}
+  .pits{display:contents;}
+  .pit{
+    background:radial-gradient(ellipse at 50% 32%, #54391d, var(--soil) 72%);
+    border:3px solid var(--soil-edge); border-radius:48% 48% 50% 50% / 38% 38% 46% 46%;
+    min-height:74px; padding:6px 4px 4px; position:relative; cursor:default;
+    box-shadow:inset 0 7px 14px rgba(0,0,0,.55);
+    display:flex; flex-direction:column; align-items:center;
+    touch-action:manipulation; user-select:none;
+  }
+  .pit .pit-count{
+    font-size:13px; font-weight:bold; color:var(--cream);
+    background:rgba(0,0,0,.35); border-radius:999px; padding:0 8px; line-height:1.5;
+    font-variant-numeric:tabular-nums;
+  }
+  .pit.playable{cursor:pointer;}
+  .pit.playable:active{transform:scale(.97);}
+  .pit.glow{box-shadow:inset 0 7px 14px rgba(0,0,0,.55), 0 0 0 3px var(--gold), 0 0 18px rgba(233,185,73,.55);}
+  .pit.lastland{box-shadow:inset 0 7px 14px rgba(0,0,0,.55), 0 0 0 3px #fff3c4;}
+  .seeds{display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-start; gap:2px; padding:4px 2px 0; max-width:64px;}
+  .seed{
+    width:11px; height:14px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 55%, #b97f16);
+    box-shadow:0 1px 1px rgba(0,0,0,.5);
+    flex:0 0 auto;
+  }
+  .store .seeds{max-width:56px;}
+  .seed.hop{animation:hop .28s ease;}
+  @keyframes hop{0%{transform:translateY(0) scale(1);}40%{transform:translateY(-13px) scale(1.15);}100%{transform:translateY(0) scale(1);}}
+  .seed.newin{animation:dropin .25s ease;}
+  @keyframes dropin{0%{transform:translateY(-12px); opacity:.4;}100%{transform:translateY(0); opacity:1;}}
+  /* ---------- win overlay ---------- */
+  #overlay{
+    position:fixed; inset:0; background:rgba(20,26,12,.72);
+    display:none; align-items:center; justify-content:center; z-index:20; padding:16px;
+  }
+  #overlay.show{display:flex;}
+  #overlay .card{
+    background:linear-gradient(165deg,#fdf6dd,#f0dfae);
+    color:var(--ink); border-radius:18px; padding:26px 28px; text-align:center;
+    max-width:420px; width:100%; box-shadow:0 18px 50px rgba(0,0,0,.6);
+    border:4px solid var(--wood);
+  }
+  #overlay h2{margin:0 0 6px; font-size:30px;}
+  #overlay p{margin:6px 0; font-size:17px;}
+  #overlay button{
+    font-family:inherit; font-size:17px; font-weight:bold; cursor:pointer;
+    background:var(--leaf); color:#fff; border:none; border-radius:999px;
+    padding:12px 26px; margin-top:12px; min-height:48px;
+  }
+  #overlay button:active{transform:scale(.97);}
+  /* ---------- how to ---------- */
+  #howto{
+    width:min(96vw,680px); margin-top:16px;
+    background:rgba(0,0,0,.28); border:1px solid rgba(247,236,210,.22);
+    border-radius:14px; padding:12px 16px 6px; font-size:15px; line-height:1.45;
+  }
+  #howto h3{margin:4px 0 8px; font-size:17px; color:var(--gold);}
+  #howto li{margin-bottom:6px;}
+  #howto .keys{opacity:.85; font-size:14px;}
+  footer{margin-top:14px; font-size:13px; opacity:.75; text-align:center;}
+  @media (max-width:520px){
+    #board{gap:7px; padding:10px;}
+    .pit{min-height:64px;}
+    .store{min-height:128px;}
+    .seed{width:9px; height:12px;}
+    .seeds{max-width:52px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="seed-ico">🌱</span> Sow &amp; Reap</h1>
+  <p class="tagline">A garden Mancala — sow the rows, reap the harvest.</p>
+</header>
+
+<div class="controls" role="group" aria-label="Game options">
+  <div class="group" id="modeGroup">
+    <button id="modeAI" class="on" type="button">🤖 vs Rival</button>
+    <button id="mode2P" type="button">👥 2 Players</button>
+  </div>
+  <div class="group" id="diffGroup">
+    <button id="diffEasy" class="on" type="button">🌤️ Gentle Rival</button>
+    <button id="diffHard" type="button">⛈️ Sharp Rival</button>
+  </div>
+  <div class="group">
+    <button id="newGame" class="utility" type="button">🔄 New Game</button>
+    <button id="muteBtn" class="utility" type="button">🔊 Sound</button>
+  </div>
+</div>
+
+<div id="message" aria-live="polite"></div>
+
+<div id="board" aria-label="Mancala board">
+  <div class="side-label" id="labelTop">
+    <span class="who" id="whoTop">🤖 Rival Gardener — North Bed</span>
+    <span class="basket-count">🧺 Basket: <span id="basketTop">0</span></span>
+  </div>
+  <div class="store" id="store-top">
+    <div class="store-name">Rival's Basket</div>
+    <div class="store-count" id="storeCountTop">0</div>
+    <div class="seeds" id="seeds13"></div>
+  </div>
+  <div class="pits" id="pitsTop"></div>
+  <div class="store" id="store-bottom">
+    <div class="store-name">Your Basket</div>
+    <div class="store-count" id="storeCountBottom">0</div>
+    <div class="seeds" id="seeds6"></div>
+  </div>
+  <div class="pits" id="pitsBottom"></div>
+  <div class="side-label" id="labelBottom">
+    <span class="who" id="whoBottom">🧑‍🌾 You — South Bed</span>
+    <span class="basket-count">🧺 Basket: <span id="basketBottom">0</span></span>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="card">
+    <h2>🌻 Harvest Complete!</h2>
+    <p id="winLine"></p>
+    <p id="winScore"></p>
+    <button id="playAgain" type="button">🌱 Sow Another Season</button>
+  </div>
+</div>
+
+<section id="howto">
+  <h3>🌿 How to play</h3>
+  <ul>
+    <li><strong>Your rows</strong> are the six soil beds on your side; your <strong>harvest basket</strong> is the big bed at your right end. Every row starts with 4 seeds.</li>
+    <li><strong>Tap one of your rows</strong> to pick up all its seeds and sow them one by one, counter-clockwise — including into your own basket. The rival's basket is always skipped.</li>
+    <li>🌟 Last seed lands in <strong>your basket</strong>? Sow again — free turn.</li>
+    <li>🎯 Last seed lands in an <strong>empty row on your side</strong>? You capture that seed <em>and</em> every seed in the row opposite straight into your basket.</li>
+    <li>The season ends when one side's rows are all empty — the other gardener sweeps their leftover seeds into their basket. <strong>Fullest basket wins.</strong></li>
+  </ul>
+  <p class="keys">🖱️ Desktop: click a glowing row on your turn. 📱 Phone: same thing, just tap — the rows are big on purpose. In 2-player mode, pass the device after each turn. Sound ticks can be muted with the 🔊 button.</p>
+</section>
+
+<footer>Sow &amp; Reap — a SensiCode99 garden game. Working title; Rich's garden, Rich's rules.</footer>
+
+<script>
+'use strict';
+/* ================= LOGIC START =================
+   Pure Kalah(6,4) logic — no DOM in here. The headless test suite
+   extracts this exact block and exercises it, so what ships is
+   what gets tested.
+   Board layout (14 slots):
+     P2 (top/North) pits: 7..12, store: 13
+     P1 (bottom/South) pits: 0..5, store: 6
+   Sowing goes counter-clockwise = increasing index (mod 14),
+   skipping the rival's store. Opposite of pit i is 12 - i.   */
+function sowNewState(){
+  return { board:[4,4,4,4,4,4,0, 4,4,4,4,4,4,0], turn:0, over:false, winner:null };
+}
+function sowStoreIdx(p){ return p === 0 ? 6 : 13; }
+function sowSidePits(p){ return p === 0 ? [0,1,2,3,4,5] : [7,8,9,10,11,12]; }
+function sowSideEmpty(board, p){
+  var pits = sowSidePits(p);
+  for (var k = 0; k < pits.length; k++){ if (board[pits[k]] !== 0) return false; }
+  return true;
+}
+function sowLegalMoves(state, p){
+  if (state.over) return [];
+  return sowSidePits(p).filter(function(i){ return state.board[i] > 0; });
+}
+function sowApplyMove(state, pit){
+  var board = state.board.slice();
+  var p = state.turn;
+  var myStore = sowStoreIdx(p), oppStore = sowStoreIdx(1 - p);
+  var seeds = board[pit];
+  board[pit] = 0;
+  var path = [], idx = pit;
+  while (seeds > 0){
+    idx = (idx + 1) % 14;
+    if (idx === oppStore) continue;
+    board[idx]++;
+    path.push(idx);
+    seeds--;
+  }
+  var last = idx;
+  var extraTurn = (last === myStore);
+  var captured = 0;
+  var myPits = sowSidePits(p);
+  if (!extraTurn && myPits.indexOf(last) !== -1 && board[last] === 1){
+    var opp = 12 - last;
+    if (board[opp] > 0){
+      captured = board[opp] + 1;
+      board[myStore] += captured;
+      board[opp] = 0;
+      board[last] = 0;
+    }
+  }
+  var over = false, swept = [0, 0];
+  if (sowSideEmpty(board, 0) || sowSideEmpty(board, 1)){
+    over = true;
+    for (var pl = 0; pl <= 1; pl++){
+      var s = 0, ps = sowSidePits(pl);
+      for (var k = 0; k < ps.length; k++){ s += board[ps[k]]; board[ps[k]] = 0; }
+      board[sowStoreIdx(pl)] += s;
+      swept[pl] = s;
+    }
+  }
+  var winner = null;
+  if (over){ winner = board[6] > board[13] ? 0 : (board[13] > board[6] ? 1 : -1); }
+  return {
+    board: board,
+    turn: over ? p : (extraTurn ? p : 1 - p),
+    over: over, winner: winner,
+    path: path, last: last, extraTurn: extraTurn,
+    captured: captured, swept: swept, mover: p
+  };
+}
+/* ================= LOGIC END ================= */
+
+/* ================= UI ================= */
+var PITS_TOP_ORDER = [12, 11, 10, 9, 8, 7];   // left→right so pits face their opposites
+var PITS_BOTTOM_ORDER = [0, 1, 2, 3, 4, 5];
+
+var game = sowNewState();
+var mode = 'ai';            // 'ai' | '2p'
+var difficulty = 'easy';    // 'easy' | 'hard'
+var busy = false;           // true while sowing animation runs
+var muted = false;
+try { muted = localStorage.getItem('sowandreap.muted') === '1'; } catch(e){}
+
+var audioCtx = null;
+function tick(freq){
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = freq || 620;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.1);
+  } catch(e){ /* audio is a garnish, never a blocker */ }
+}
+function chord(){
+  tick(523); setTimeout(function(){ tick(659); }, 90); setTimeout(function(){ tick(784); }, 180);
+}
+
+var pitEls = {};   // board index -> element
+function buildPits(){
+  var top = document.getElementById('pitsTop');
+  var bottom = document.getElementById('pitsBottom');
+  PITS_TOP_ORDER.forEach(function(i, pos){
+    var el = makePit(i);
+    el.style.gridRow = '2'; el.style.gridColumn = String(pos + 2);
+    // top store sits in column 1, bottom store in column 6; top pits shift right of top store
+    top.appendChild(el);
+  });
+  PITS_BOTTOM_ORDER.forEach(function(i, pos){
+    var el = makePit(i);
+    el.style.gridRow = '3'; el.style.gridColumn = String(pos + 2);
+    bottom.appendChild(el);
+  });
+}
+function makePit(i){
+  var el = document.createElement('div');
+  el.className = 'pit'; el.id = 'pit' + i;
+  el.setAttribute('role', 'button');
+  el.innerHTML = '<div class="pit-count" id="count' + i + '">4</div><div class="seeds" id="seeds' + i + '"></div>';
+  el.addEventListener('click', function(){ onPitTap(i); });
+  pitEls[i] = el;
+  return el;
+}
+
+function seedDots(n){
+  var html = '';
+  for (var k = 0; k < n; k++) html += '<div class="seed"></div>';
+  return html;
+}
+function render(board, highlight){
+  for (var i = 0; i < 14; i++){
+    var holder = document.getElementById('seeds' + i);
+    if (holder) holder.innerHTML = seedDots(board[i]);
+    var count = document.getElementById('count' + i);
+    if (count) count.textContent = board[i];
+  }
+  document.getElementById('storeCountTop').textContent = board[13];
+  document.getElementById('storeCountBottom').textContent = board[6];
+  document.getElementById('basketTop').textContent = board[13];
+  document.getElementById('basketBottom').textContent = board[6];
+  // playable glow
+  var canPlay = !busy && !game.over && (mode === '2p' || game.turn === 0);
+  for (var j = 0; j < 14; j++){
+    var el = pitEls[j];
+    if (!el) continue;
+    var mine = sowSidePits(game.turn).indexOf(j) !== -1;
+    el.classList.toggle('playable', canPlay && mine && board[j] > 0);
+    el.classList.toggle('glow', canPlay && mine && board[j] > 0);
+    el.classList.toggle('lastland', highlight === j);
+  }
+  document.getElementById('labelTop').classList.toggle('active', !game.over && game.turn === 1);
+  document.getElementById('labelBottom').classList.toggle('active', !game.over && game.turn === 0);
+  document.getElementById('whoTop').textContent =
+    (mode === 'ai' ? '🤖 Rival Gardener' : '🧑‍🌾 Gardener 2') + ' — North Bed';
+  document.getElementById('whoBottom').textContent =
+    (mode === 'ai' ? '🧑‍🌾 You' : '🧑‍🌾 Gardener 1') + ' — South Bed';
+}
+function setMessage(t){ document.getElementById('message').textContent = t; }
+function turnPrompt(){
+  if (game.over) return;
+  if (mode === 'ai'){
+    setMessage(game.turn === 0 ? '🌱 Your move — tap a glowing row on your side.' : '🤖 The Rival Gardener is sowing…');
+  } else {
+    setMessage(game.turn === 0 ? '🧑‍🌾 Gardener 1 (South) — tap a glowing row.' : '🧑‍🌾 Gardener 2 (North) — tap a glowing row.');
+  }
+}
+
+function onPitTap(i){
+  if (busy || game.over) return;
+  if (sowSidePits(game.turn).indexOf(i) === -1) return;
+  if (game.board[i] === 0) return;
+  if (mode === 'ai' && game.turn === 1) return;
+  doMove(i);
+}
+
+function doMove(pit){
+  busy = true;
+  var result = sowApplyMove(game, pit);
+  // Animate: start from the pre-move board with the picked row emptied,
+  // then drop one seed per path step.
+  var shown = game.board.slice();
+  shown[pit] = 0;
+  render(shown);
+  var step = 0;
+  function nextStep(){
+    if (step < result.path.length){
+      var idx = result.path[step];
+      shown[idx]++;
+      render(shown, idx);
+      var holder = document.getElementById('seeds' + idx);
+      if (holder && holder.lastChild) holder.lastChild.classList.add('hop');
+      tick(idx === sowStoreIdx(result.mover) ? 880 : 540 + (step % 4) * 40);
+      step++;
+      setTimeout(nextStep, 240);
+    } else {
+      setTimeout(function(){
+        game = { board: result.board, turn: result.turn, over: result.over, winner: result.winner };
+        busy = false;
+        render(game.board, result.last);
+        afterMove(result);
+      }, 200);
+    }
+  }
+  nextStep();
+}
+
+function afterMove(r){
+  if (r.over){
+    chord();
+    var b = game.board;
+    var line, score = '🧺 South basket: ' + b[6] + ' seeds · North basket: ' + b[13] + ' seeds';
+    if (r.winner === -1) line = 'A dead-even harvest — the garden provides for everyone.';
+    else if (mode === 'ai') line = r.winner === 0 ? 'You out-harvested the Rival Gardener. Dinner is served! 🥕' : 'The Rival Gardener takes this season. Replant and come back swinging.';
+    else line = r.winner === 0 ? 'Gardener 1 (South) fills the fullest basket!' : 'Gardener 2 (North) fills the fullest basket!';
+    document.getElementById('winLine').textContent = line;
+    document.getElementById('winScore').textContent = score;
+    document.getElementById('overlay').classList.add('show');
+    setMessage('🌻 Harvest complete!');
+    return;
+  }
+  if (r.captured > 0) setMessage('🎯 Capture! ' + r.captured + ' seeds straight into the basket!');
+  else if (r.extraTurn) setMessage('🌟 Last seed in the basket — sow again!');
+  else turnPrompt();
+  maybeAI();
+}
+
+function maybeAI(){
+  if (mode !== 'ai' || game.over || busy || game.turn !== 1) return;
+  busy = true;
+  setMessage('🤖 The Rival Gardener is eyeing the rows…');
+  setTimeout(function(){
+    busy = false;
+    var pit = sowChooseAiMove(game, difficulty);
+    if (pit !== null && pit !== undefined) doMove(pit);
+  }, 650);
+}
+
+/* ================= AI — the Rival Gardener =================
+   Heuristic sower. Scores each legal move on: seeds banked into
+   the basket, captures, earning an extra turn, setting up a
+   future capture — and (on Sharp) not handing you a capture.   */
+function sowEvaluateMove(state, pit, sharp){
+  var p = state.turn;
+  var myStore = sowStoreIdx(p);
+  var before = state.board[myStore];
+  var r = sowApplyMove(state, pit);
+  var score = 0;
+  score += (r.board[myStore] - before) * 10;   // banked seeds (incl. captures & sweep)
+  score += r.captured * 6;                      // captures sting extra
+  if (r.extraTurn) score += 7;                  // sow again
+  if (r.over) score += (r.winner === p ? 60 : (r.winner === -1 ? 5 : -60));
+  if (!r.over){
+    // setup: an empty own pit facing a loaded opposite pit is a trap waiting
+    var pits = sowSidePits(p);
+    for (var k = 0; k < pits.length; k++){
+      if (r.board[pits[k]] === 0 && r.board[12 - pits[k]] >= 3) score += 3;
+    }
+    if (sharp){
+      // peek at the rival's best reply capture and flinch away from it
+      var reply = { board: r.board, turn: 1 - p, over: false, winner: null };
+      var replies = sowLegalMoves(reply, 1 - p);
+      var worst = 0;
+      for (var q = 0; q < replies.length; q++){
+        var rr = sowApplyMove(reply, replies[q]);
+        if (rr.captured > worst) worst = rr.captured;
+      }
+      score -= worst * 5;
+    }
+  }
+  return score;
+}
+function sowChooseAiMove(state, difficulty){
+  var moves = sowLegalMoves(state, state.turn);
+  if (!moves.length) return null;
+  var sharp = difficulty === 'hard';
+  var best = null, bestScore = -Infinity;
+  for (var k = 0; k < moves.length; k++){
+    var s = sowEvaluateMove(state, moves[k], sharp);
+    if (!sharp) s += Math.random() * 14;   // Gentle Rival daydreams a little
+    if (s > bestScore){ bestScore = s; best = moves[k]; }
+  }
+  if (!sharp && Math.random() < 0.15){
+    return moves[Math.floor(Math.random() * moves.length)];  // occasional pure whim
+  }
+  return best;
+}
+
+/* ================= controls ================= */
+function newGame(){
+  game = sowNewState();
+  busy = false;
+  document.getElementById('overlay').classList.remove('show');
+  render(game.board);
+  turnPrompt();
+}
+function setMode(m){
+  mode = m;
+  document.getElementById('modeAI').classList.toggle('on', m === 'ai');
+  document.getElementById('mode2P').classList.toggle('on', m === '2p');
+  document.getElementById('diffGroup').style.display = m === 'ai' ? '' : 'none';
+  newGame();
+}
+function setDiff(d){
+  difficulty = d;
+  document.getElementById('diffEasy').classList.toggle('on', d === 'easy');
+  document.getElementById('diffHard').classList.toggle('on', d === 'hard');
+  newGame();
+}
+document.getElementById('modeAI').addEventListener('click', function(){ setMode('ai'); });
+document.getElementById('mode2P').addEventListener('click', function(){ setMode('2p'); });
+document.getElementById('diffEasy').addEventListener('click', function(){ setDiff('easy'); });
+document.getElementById('diffHard').addEventListener('click', function(){ setDiff('hard'); });
+document.getElementById('newGame').addEventListener('click', newGame);
+document.getElementById('playAgain').addEventListener('click', newGame);
+var muteBtn = document.getElementById('muteBtn');
+function paintMute(){ muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound'; }
+muteBtn.addEventListener('click', function(){
+  muted = !muted;
+  try { localStorage.setItem('sowandreap.muted', muted ? '1' : '0'); } catch(e){}
+  paintMute();
+  if (!muted) tick(700);
+});
+paintMute();
+buildPits();
+newGame();
+</script>
+</body>
+</html>
