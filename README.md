@@ -60,3 +60,7 @@ One self-contained `index.html`: the Kalah logic lives in a pure,
 DOM-free block (between the `LOGIC START` / `LOGIC END` markers) that the
 test suite extracts and exercises directly — what ships is what gets tested.
 The UI animates each sow seed-by-seed over the logic's move path.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
