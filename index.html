@@ -500,7 +500,7 @@ function doMove(pit){
       if (holder && holder.lastChild) holder.lastChild.classList.add('hop');
       tick(idx === sowStoreIdx(result.mover) ? 880 : 540 + (step % 4) * 40);
       step++;
-      setTimeout(nextStep, 240);
+      setTimeout(nextStep, 110);
     } else {
       setTimeout(function(){
         game = { board: result.board, turn: result.turn, over: result.over, winner: result.winner };
@@ -549,7 +549,7 @@ function maybeAI(){
     busy = false;
     var pit = sowChooseAiMove(game, difficulty);
     if (pit !== null && pit !== undefined) doMove(pit);
-  }, 650);
+  }, 300);
 }
 
 /* ================= AI — the Rival Gardener =================
