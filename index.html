@@ -17,7 +17,9 @@
   html,body{margin:0;padding:0;}
   body{
     font-family:Georgia,'Times New Roman',serif;
-    background:linear-gradient(180deg,#2f4423 0%,#47632f 55%,#5a7d3c 100%);
+    background:
+      radial-gradient(ellipse 90% 42% at 50% -6%, rgba(255,236,170,.28), rgba(255,236,170,0) 70%),
+      linear-gradient(180deg,#2f4423 0%,#47632f 55%,#5a7d3c 100%);
     color:var(--cream); min-height:100vh;
     display:flex; flex-direction:column; align-items:center;
     padding:14px 10px 30px;
@@ -50,7 +52,10 @@
   /* ---------- board ---------- */
   #board{
     width:min(96vw,680px);
-    background:linear-gradient(160deg,var(--wood-light),var(--wood) 45%,var(--wood-dark));
+    background:
+      repeating-linear-gradient(93deg, rgba(59,36,12,.16) 0 2px, rgba(255,225,170,.05) 2px 3px, transparent 3px 11px),
+      repeating-linear-gradient(88deg, rgba(59,36,12,.10) 0 1px, transparent 1px 23px),
+      linear-gradient(160deg,var(--wood-light),var(--wood) 45%,var(--wood-dark));
     border-radius:22px; padding:14px;
     box-shadow:0 14px 34px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.18), inset 0 -3px 0 rgba(0,0,0,.3);
     display:grid;
@@ -71,10 +76,13 @@
   .side-label.active .who::after{content:" — tending now 🌱";}
   .store{
     display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
-    background:radial-gradient(ellipse at 50% 30%, #57401f, var(--soil) 70%);
-    border:3px solid var(--soil-edge); border-radius:46% 46% 48% 48% / 30% 30% 40% 40%;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,220,150,.07) 0 7px, rgba(0,0,0,.05) 7px 14px),
+      repeating-linear-gradient(-45deg, rgba(255,220,150,.05) 0 7px, rgba(0,0,0,.06) 7px 14px),
+      radial-gradient(ellipse at 50% 30%, #6b4c24, #4a3319 72%);
+    border:3px solid #3a2812; border-radius:46% 46% 48% 48% / 30% 30% 40% 40%;
     min-height:150px; padding:10px 2px; position:relative;
-    box-shadow:inset 0 8px 16px rgba(0,0,0,.55);
+    box-shadow:inset 0 8px 16px rgba(0,0,0,.55), inset 0 -6px 12px rgba(0,0,0,.35);
   }
   #store-top{grid-column:1; grid-row:2 / 4;}
   #store-bottom{grid-column:8; grid-row:2 / 4;}
@@ -82,10 +90,14 @@
   .store .store-count{font-size:26px; font-weight:bold; color:var(--gold); line-height:1; margin:2px 0 4px;}
   .pits{display:contents;}
   .pit{
-    background:radial-gradient(ellipse at 50% 32%, #54391d, var(--soil) 72%);
+    background:
+      radial-gradient(circle at 22% 68%, rgba(0,0,0,.28) 0 3px, transparent 4px),
+      radial-gradient(circle at 74% 30%, rgba(0,0,0,.22) 0 2px, transparent 3px),
+      radial-gradient(circle at 58% 80%, rgba(255,230,180,.06) 0 3px, transparent 4px),
+      radial-gradient(ellipse at 50% 32%, #54391d, var(--soil) 72%);
     border:3px solid var(--soil-edge); border-radius:48% 48% 50% 50% / 38% 38% 46% 46%;
     min-height:74px; padding:6px 4px 4px; position:relative; cursor:default;
-    box-shadow:inset 0 7px 14px rgba(0,0,0,.55);
+    box-shadow:inset 0 7px 14px rgba(0,0,0,.55), inset 0 -3px 6px rgba(0,0,0,.3);
     display:flex; flex-direction:column; align-items:center;
     touch-action:manipulation; user-select:none;
   }
@@ -102,9 +114,13 @@
   .seed{
     width:11px; height:14px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
     background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 55%, #b97f16);
-    box-shadow:0 1px 1px rgba(0,0,0,.5);
+    box-shadow:0 1px 1px rgba(0,0,0,.5), inset 0 -2px 3px rgba(120,70,0,.35);
     flex:0 0 auto;
   }
+  .seed.v2{background:radial-gradient(circle at 35% 30%, #fff6dd, #ecd9a8 55%, #b89b58);
+    box-shadow:0 1px 1px rgba(0,0,0,.5), inset 0 -2px 3px rgba(120,95,40,.35);}
+  .seed.v3{background:radial-gradient(circle at 35% 30%, #e8a06a, #b45f2d 55%, #7c3d17);
+    box-shadow:0 1px 1px rgba(0,0,0,.5), inset 0 -2px 3px rgba(70,30,5,.4);}
   .store .seeds{max-width:56px;}
   .seed.hop{animation:hop .28s ease;}
   @keyframes hop{0%{transform:translateY(0) scale(1);}40%{transform:translateY(-13px) scale(1.15);}100%{transform:translateY(0) scale(1);}}
@@ -377,15 +393,20 @@ function makePit(i){
   return el;
 }
 
-function seedDots(n){
+function seedDots(n, pitIdx){
+  /* a natural mix of seed tones, stable per pit so the pile doesn't
+     shimmer between renders: gold, cream, russet */
   var html = '';
-  for (var k = 0; k < n; k++) html += '<div class="seed"></div>';
+  for (var k = 0; k < n; k++){
+    var v = (k * 7 + (pitIdx || 0) * 3) % 5;
+    html += '<div class="seed' + (v === 2 ? ' v2' : v === 4 ? ' v3' : '') + '"></div>';
+  }
   return html;
 }
 function render(board, highlight){
   for (var i = 0; i < 14; i++){
     var holder = document.getElementById('seeds' + i);
-    if (holder) holder.innerHTML = seedDots(board[i]);
+    if (holder) holder.innerHTML = seedDots(board[i], i);
     var count = document.getElementById('count' + i);
     if (count) count.textContent = board[i];
   }
