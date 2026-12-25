@@ -494,9 +494,58 @@ function sowEvaluateMove(state, pit, sharp){
   }
   return score;
 }
+/* Master Gardener: two-ply. Scores every move with the Sharp
+   heuristics, then subtracts most of the rival's best reply —
+   it plays the move AND the answer to the move. */
+function sowMasterScore(state, pit){
+  var p = state.turn;
+  var mine = sowEvaluateMove(state, pit, true);
+  var r = sowApplyMove(state, pit);
+  if (r.over) return mine + (r.winner === p ? 40 : (r.winner === -1 ? 2 : -40));
+  var reply = { board: r.board, turn: 1 - p, over: false, winner: null };
+  var replies = sowLegalMoves(reply, 1 - p);
+  var best = -Infinity;
+  for (var q = 0; q < replies.length; q++){
+    var s = sowEvaluateMove(reply, replies[q], true);
+    if (s > best) best = s;
+  }
+  if (best === -Infinity) best = 0;
+  return mine - best * 0.85;
+}
+/* Teaching hint: the move the heuristics like best for whoever is
+   to move, with the plain-language reason it likes it. */
+function sowBestHint(state){
+  var p = state.turn;
+  var moves = sowLegalMoves(state, p);
+  if (!moves.length) return null;
+  var best = null, bestScore = -Infinity, bestR = null;
+  for (var k = 0; k < moves.length; k++){
+    var s = sowEvaluateMove(state, moves[k], false);
+    if (s > bestScore){ bestScore = s; best = moves[k]; bestR = sowApplyMove(state, moves[k]); }
+  }
+  var reason;
+  if (bestR.captured > 0) reason = 'captures ' + bestR.captured + ' seeds into the basket';
+  else if (bestR.extraTurn) reason = 'lands its last seed in the basket — a free turn';
+  else if (bestR.over && bestR.winner === p) reason = 'ends the season ahead';
+  else {
+    var banked = bestR.board[sowStoreIdx(p)] - state.board[sowStoreIdx(p)];
+    reason = banked > 0
+      ? 'banks ' + banked + ' seed' + (banked === 1 ? '' : 's') + ' in the basket'
+      : 'keeps the rows balanced and ripens a capture for later';
+  }
+  return { pit: best, reason: reason };
+}
 function sowChooseAiMove(state, difficulty){
   var moves = sowLegalMoves(state, state.turn);
   if (!moves.length) return null;
+  if (difficulty === 'master'){
+    var mb = null, ms = -Infinity;
+    for (var k = 0; k < moves.length; k++){
+      var sc = sowMasterScore(state, moves[k]);
+      if (sc > ms){ ms = sc; mb = moves[k]; }
+    }
+    return mb;
+  }
   var sharp = difficulty === 'hard';
   var best = null, bestScore = -Infinity;
   for (var k = 0; k < moves.length; k++){
