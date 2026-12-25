@@ -23,10 +23,21 @@ no external assets.
 ## Modes
 
 - **🤖 vs Rival Gardener** — a heuristic AI that values basket landings,
-  captures, extra turns, and setting up captures. Two strengths:
+  captures, extra turns, and setting up captures. Three strengths:
   - 🌤️ **Gentle** — plays the same heuristics with a wandering eye; very beatable.
   - ⛈️ **Sharp** — no daydreaming, and it watches for captures you're setting up.
+  - 🌻 **Master Gardener** — two-ply: it scores its move *and* your best reply
+    to it, and picks the line that still looks good after you answer.
 - **👥 2 Players** — pass-and-play on one device. Pass after each turn.
+- **💡 Hints** (either mode) — a teaching mode: the recommended row pulses
+  with a blue ring and the message line explains why it's strong (a capture,
+  a free turn, seeds banked). Great for first-time players; remembered
+  between visits.
+
+Captures now land with a little ceremony — the basket bounces, a 🎯 chip
+floats up with the haul, and the basket line shows who's ahead and by how
+much. The board itself got a tactile pass: wood grain on the frame, woven
+baskets, pitted soil, and seeds in mixed gold / cream / russet tones.
 
 ## Controls
 
@@ -35,6 +46,7 @@ no external assets.
 | Sow a row | Click a glowing row on your side | Tap a glowing row on your side |
 | New game | 🔄 New Game button | 🔄 New Game button |
 | Switch mode / difficulty | Buttons above the board | Buttons above the board |
+| Teaching hints on/off | 💡 Hints button | 💡 Hints button |
 | Sound on/off | 🔊 Sound button | 🔊 Sound button |
 
 Fully playable on a phone: big tap rows, no hover-only interactions anywhere.
@@ -50,9 +62,10 @@ node test-headless.js
 
 Covers sow distribution (including wrapping past the basket), the extra-turn
 rule, the capture rule (fires only on an empty own-row landing, moves the
-right seeds), rival-basket skipping, endgame sweep and termination, and a
+right seeds), rival-basket skipping, endgame sweep and termination, a
 batch of full random-move games asserting the 48-seed total is always
-conserved.
+conserved, the AI tiers (Sharp and Master both take the free capture), and
+the hint engine (recommends the capture row and explains it).
 
 ## Tech
 
