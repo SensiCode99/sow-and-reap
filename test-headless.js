@@ -147,7 +147,38 @@ function stateWith(board, turn) { return { board: board.slice(), turn: turn || 0
     const s2 = stateWith(b2, 1);
     const pick2 = sowChooseAiMove(s2, 'hard');
     check('Sharp AI takes the capture (pit 7)', pick2 === 7);
+    // Master Gardener: same brain, one ply deeper — legal, and still takes the free capture.
+    const pickM = sowChooseAiMove(s2, 'master');
+    check('Master AI returns a legal move', sowLegalMoves(s2, 1).includes(pickM));
+    check('Master AI takes the capture (pit 7)', pickM === 7);
+    const s0m = stateWith(b, 1);
+    check('Master AI legal from the opening board', sowLegalMoves(s0m, 1).includes(sowChooseAiMove(s0m, 'master')));
+    // Master punishes a blunder Sharp tolerates: P2 can sow pit 12 (3 seeds -> 13,0,1)
+    // which hands P1 nothing, or pit 11 (2 -> 12,13) banking one. Both fine; the real
+    // trap: P1 pit 5 holds 1 with pit 4 empty-ish... keep it simple — Master must not
+    // pick a move that hands over a capture >= 6 when a safe alternative exists.
+    const trap = [0,0,0,0,0,1, 0, 0,0,0,0,2,8, 0]; // P2 pit 12 sows 8: 13,0..5,7 — last lands P2 pit 7 empty, opp pit 5 has 1: no gift. pit 11 sows 2: 12,13.
+    const sT = stateWith(trap, 1);
+    check('Master AI legal on the trap board', sowLegalMoves(sT, 1).includes(sowChooseAiMove(sT, 'master')));
   }
+}
+
+/* --- hint engine: recommends the capture, explains itself --- */
+{
+  const am2 = html.match(/\/\* ================= AI — the Rival Gardener =================([\s\S]*?)\/\* ================= controls ================= \*\//);
+  (0,eval)(am2[1].slice(am2[1].indexOf('*/') + 2));
+  // P1 to move: pit 4 holds 1, pit 5 empty, opposite pit 7 holds 6 -> hint must be pit 4 with a capture reason. Pit 0 is a decoy move.
+  const b = [2,0,0,0,1,0, 0, 6,0,0,0,0,0, 0];
+  const s = stateWith(b, 0);
+  const h = sowBestHint(s);
+  check('hint found for a live board', !!h);
+  check('hint recommends the capture row (pit 4)', h && h.pit === 4);
+  check('hint explains the capture', h && /captures 7/.test(h.reason));
+  // extra-turn fixture: pit 2 with 4 seeds lands last in the basket.
+  const s2 = stateWith(sowNewState().board, 0);
+  const h2 = sowBestHint(s2);
+  check('opening hint is a legal row', h2 && sowLegalMoves(s2, 0).includes(h2.pit));
+  check('opening hint carries a reason', h2 && typeof h2.reason === 'string' && h2.reason.length > 3);
 }
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

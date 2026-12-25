@@ -17,7 +17,9 @@
   html,body{margin:0;padding:0;}
   body{
     font-family:Georgia,'Times New Roman',serif;
-    background:linear-gradient(180deg,#2f4423 0%,#47632f 55%,#5a7d3c 100%);
+    background:
+      radial-gradient(ellipse 90% 42% at 50% -6%, rgba(255,236,170,.28), rgba(255,236,170,0) 70%),
+      linear-gradient(180deg,#2f4423 0%,#47632f 55%,#5a7d3c 100%);
     color:var(--cream); min-height:100vh;
     display:flex; flex-direction:column; align-items:center;
     padding:14px 10px 30px;
@@ -50,7 +52,10 @@
   /* ---------- board ---------- */
   #board{
     width:min(96vw,680px);
-    background:linear-gradient(160deg,var(--wood-light),var(--wood) 45%,var(--wood-dark));
+    background:
+      repeating-linear-gradient(93deg, rgba(59,36,12,.16) 0 2px, rgba(255,225,170,.05) 2px 3px, transparent 3px 11px),
+      repeating-linear-gradient(88deg, rgba(59,36,12,.10) 0 1px, transparent 1px 23px),
+      linear-gradient(160deg,var(--wood-light),var(--wood) 45%,var(--wood-dark));
     border-radius:22px; padding:14px;
     box-shadow:0 14px 34px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.18), inset 0 -3px 0 rgba(0,0,0,.3);
     display:grid;
@@ -71,10 +76,13 @@
   .side-label.active .who::after{content:" — tending now 🌱";}
   .store{
     display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
-    background:radial-gradient(ellipse at 50% 30%, #57401f, var(--soil) 70%);
-    border:3px solid var(--soil-edge); border-radius:46% 46% 48% 48% / 30% 30% 40% 40%;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,220,150,.07) 0 7px, rgba(0,0,0,.05) 7px 14px),
+      repeating-linear-gradient(-45deg, rgba(255,220,150,.05) 0 7px, rgba(0,0,0,.06) 7px 14px),
+      radial-gradient(ellipse at 50% 30%, #6b4c24, #4a3319 72%);
+    border:3px solid #3a2812; border-radius:46% 46% 48% 48% / 30% 30% 40% 40%;
     min-height:150px; padding:10px 2px; position:relative;
-    box-shadow:inset 0 8px 16px rgba(0,0,0,.55);
+    box-shadow:inset 0 8px 16px rgba(0,0,0,.55), inset 0 -6px 12px rgba(0,0,0,.35);
   }
   #store-top{grid-column:1; grid-row:2 / 4;}
   #store-bottom{grid-column:8; grid-row:2 / 4;}
@@ -82,10 +90,14 @@
   .store .store-count{font-size:26px; font-weight:bold; color:var(--gold); line-height:1; margin:2px 0 4px;}
   .pits{display:contents;}
   .pit{
-    background:radial-gradient(ellipse at 50% 32%, #54391d, var(--soil) 72%);
+    background:
+      radial-gradient(circle at 22% 68%, rgba(0,0,0,.28) 0 3px, transparent 4px),
+      radial-gradient(circle at 74% 30%, rgba(0,0,0,.22) 0 2px, transparent 3px),
+      radial-gradient(circle at 58% 80%, rgba(255,230,180,.06) 0 3px, transparent 4px),
+      radial-gradient(ellipse at 50% 32%, #54391d, var(--soil) 72%);
     border:3px solid var(--soil-edge); border-radius:48% 48% 50% 50% / 38% 38% 46% 46%;
     min-height:74px; padding:6px 4px 4px; position:relative; cursor:default;
-    box-shadow:inset 0 7px 14px rgba(0,0,0,.55);
+    box-shadow:inset 0 7px 14px rgba(0,0,0,.55), inset 0 -3px 6px rgba(0,0,0,.3);
     display:flex; flex-direction:column; align-items:center;
     touch-action:manipulation; user-select:none;
   }
@@ -102,14 +114,40 @@
   .seed{
     width:11px; height:14px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
     background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 55%, #b97f16);
-    box-shadow:0 1px 1px rgba(0,0,0,.5);
+    box-shadow:0 1px 1px rgba(0,0,0,.5), inset 0 -2px 3px rgba(120,70,0,.35);
     flex:0 0 auto;
   }
+  .seed.v2{background:radial-gradient(circle at 35% 30%, #fff6dd, #ecd9a8 55%, #b89b58);
+    box-shadow:0 1px 1px rgba(0,0,0,.5), inset 0 -2px 3px rgba(120,95,40,.35);}
+  .seed.v3{background:radial-gradient(circle at 35% 30%, #e8a06a, #b45f2d 55%, #7c3d17);
+    box-shadow:0 1px 1px rgba(0,0,0,.5), inset 0 -2px 3px rgba(70,30,5,.4);}
   .store .seeds{max-width:56px;}
   .seed.hop{animation:hop .28s ease;}
   @keyframes hop{0%{transform:translateY(0) scale(1);}40%{transform:translateY(-13px) scale(1.15);}100%{transform:translateY(0) scale(1);}}
   .seed.newin{animation:dropin .25s ease;}
   @keyframes dropin{0%{transform:translateY(-12px); opacity:.4;}100%{transform:translateY(0); opacity:1;}}
+  /* ---------- feedback: hints, captures, basket bumps ---------- */
+  .pit.hintpulse{animation:hintPulse 1.5s ease-in-out infinite;}
+  @keyframes hintPulse{
+    0%,100%{box-shadow:inset 0 7px 14px rgba(0,0,0,.55), 0 0 0 3px rgba(140,216,255,.95), 0 0 14px rgba(140,216,255,.5);}
+    50%{box-shadow:inset 0 7px 14px rgba(0,0,0,.55), 0 0 0 5px rgba(140,216,255,.95), 0 0 26px rgba(140,216,255,.85);}
+  }
+  .store.haul{animation:haul .8s ease;}
+  @keyframes haul{0%{transform:scale(1);}30%{transform:scale(1.07);}55%{transform:scale(.98);}100%{transform:scale(1);}}
+  .store.haul{box-shadow:inset 0 8px 16px rgba(0,0,0,.55), 0 0 24px rgba(233,185,73,.8);}
+  .store-count.bump{animation:bump .45s ease;}
+  @keyframes bump{0%{transform:scale(1);}40%{transform:scale(1.45);}100%{transform:scale(1);}}
+  .store-count{display:inline-block;}
+  .float-chip{
+    position:absolute; z-index:15; pointer-events:none;
+    background:var(--gold); color:var(--ink); font-weight:bold; font-size:16px;
+    padding:5px 12px; border-radius:999px; box-shadow:0 6px 16px rgba(0,0,0,.45);
+    animation:floatUp 1.5s ease forwards; white-space:nowrap;
+  }
+  @keyframes floatUp{0%{opacity:0; transform:translateY(6px) scale(.8);}
+    18%{opacity:1; transform:translateY(0) scale(1.08);}
+    30%{transform:translateY(-4px) scale(1);}
+    75%{opacity:1;} 100%{opacity:0; transform:translateY(-38px) scale(1);}}
   /* ---------- win overlay ---------- */
   #overlay{
     position:fixed; inset:0; background:rgba(20,26,12,.72);
@@ -163,8 +201,10 @@
   <div class="group" id="diffGroup">
     <button id="diffEasy" class="on" type="button">🌤️ Gentle Rival</button>
     <button id="diffHard" type="button">⛈️ Sharp Rival</button>
+    <button id="diffMaster" type="button">🌻 Master Gardener</button>
   </div>
   <div class="group">
+    <button id="hintBtn" class="utility" type="button">💡 Hints: Off</button>
     <button id="newGame" class="utility" type="button">🔄 New Game</button>
     <button id="muteBtn" class="utility" type="button">🔊 Sound</button>
   </div>
@@ -212,6 +252,8 @@
     <li>🌟 Last seed lands in <strong>your basket</strong>? Sow again — free turn.</li>
     <li>🎯 Last seed lands in an <strong>empty row on your side</strong>? You capture that seed <em>and</em> every seed in the row opposite straight into your basket.</li>
     <li>The season ends when one side's rows are all empty — the other gardener sweeps their leftover seeds into their basket. <strong>Fullest basket wins.</strong></li>
+    <li>💡 <strong>New to the garden?</strong> Flip on <strong>Hints</strong> — a blue ring pulses on the row the garden brain likes best, and the message line tells you why (a capture, a free turn, a banked seed).</li>
+    <li>🌻 <strong>Master Gardener</strong> is the Rival at full strength: it plays its move <em>and</em> your best answer to it. Beat it and the season is truly yours.</li>
   </ul>
   <p class="keys">🖱️ Desktop: click a glowing row on your turn. 📱 Phone: same thing, just tap — the rows are big on purpose. In 2-player mode, pass the device after each turn. Sound ticks can be muted with the 🔊 button.</p>
 </section>
@@ -298,10 +340,14 @@ var PITS_BOTTOM_ORDER = [0, 1, 2, 3, 4, 5];
 
 var game = sowNewState();
 var mode = 'ai';            // 'ai' | '2p'
-var difficulty = 'easy';    // 'easy' | 'hard'
+var difficulty = 'easy';    // 'easy' | 'hard' | 'master'
 var busy = false;           // true while sowing animation runs
 var muted = false;
+var hintMode = false;
+var currentHint = null;     // sowBestHint() result for the side to move
+var prevStores = [0, 0];    // for the basket bump animation
 try { muted = localStorage.getItem('sowandreap.muted') === '1'; } catch(e){}
+try { hintMode = localStorage.getItem('sowandreap.hints') === '1'; } catch(e){}
 
 var audioCtx = null;
 function tick(freq){
@@ -347,24 +393,38 @@ function makePit(i){
   return el;
 }
 
-function seedDots(n){
+function seedDots(n, pitIdx){
+  /* a natural mix of seed tones, stable per pit so the pile doesn't
+     shimmer between renders: gold, cream, russet */
   var html = '';
-  for (var k = 0; k < n; k++) html += '<div class="seed"></div>';
+  for (var k = 0; k < n; k++){
+    var v = (k * 7 + (pitIdx || 0) * 3) % 5;
+    html += '<div class="seed' + (v === 2 ? ' v2' : v === 4 ? ' v3' : '') + '"></div>';
+  }
   return html;
 }
 function render(board, highlight){
   for (var i = 0; i < 14; i++){
     var holder = document.getElementById('seeds' + i);
-    if (holder) holder.innerHTML = seedDots(board[i]);
+    if (holder) holder.innerHTML = seedDots(board[i], i);
     var count = document.getElementById('count' + i);
     if (count) count.textContent = board[i];
   }
   document.getElementById('storeCountTop').textContent = board[13];
   document.getElementById('storeCountBottom').textContent = board[6];
-  document.getElementById('basketTop').textContent = board[13];
-  document.getElementById('basketBottom').textContent = board[6];
+  // who's ahead, right on the basket line: "12 (+3)" for the leader
+  var lead = board[6] - board[13];
+  document.getElementById('basketTop').textContent = board[13] + (lead < 0 ? ' (+' + (-lead) + ' 🌟)' : '');
+  document.getElementById('basketBottom').textContent = board[6] + (lead > 0 ? ' (+' + lead + ' 🌟)' : '');
+  // basket bump when a store count grows
+  bumpStore(0, board[6]); bumpStore(1, board[13]);
   // playable glow
   var canPlay = !busy && !game.over && (mode === '2p' || game.turn === 0);
+  // teaching hint: ring the recommended row for the human to move
+  currentHint = null;
+  if (hintMode && canPlay && !game.over){
+    try { currentHint = sowBestHint(game); } catch(e){ currentHint = null; }
+  }
   for (var j = 0; j < 14; j++){
     var el = pitEls[j];
     if (!el) continue;
@@ -372,6 +432,7 @@ function render(board, highlight){
     el.classList.toggle('playable', canPlay && mine && board[j] > 0);
     el.classList.toggle('glow', canPlay && mine && board[j] > 0);
     el.classList.toggle('lastland', highlight === j);
+    el.classList.toggle('hintpulse', !!(currentHint && currentHint.pit === j));
   }
   document.getElementById('labelTop').classList.toggle('active', !game.over && game.turn === 1);
   document.getElementById('labelBottom').classList.toggle('active', !game.over && game.turn === 0);
@@ -381,13 +442,36 @@ function render(board, highlight){
     (mode === 'ai' ? '🧑‍🌾 You' : '🧑‍🌾 Gardener 1') + ' — South Bed';
 }
 function setMessage(t){ document.getElementById('message').textContent = t; }
+function bumpStore(p, n){
+  if (prevStores[p] !== null && n > prevStores[p]){
+    var el = document.getElementById(p === 0 ? 'storeCountBottom' : 'storeCountTop');
+    if (el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  }
+  prevStores[p] = n;
+}
+function floatChip(anchorEl, text){
+  if (!anchorEl) return;
+  var board = document.getElementById('board');
+  var chip = document.createElement('div');
+  chip.className = 'float-chip';
+  chip.textContent = text;
+  chip.style.left = (anchorEl.offsetLeft + anchorEl.offsetWidth / 2 - 34) + 'px';
+  chip.style.top = (anchorEl.offsetTop + 6) + 'px';
+  board.appendChild(chip);
+  setTimeout(function(){ if (chip.parentNode) chip.parentNode.removeChild(chip); }, 1600);
+}
 function turnPrompt(){
   if (game.over) return;
+  var msg;
   if (mode === 'ai'){
-    setMessage(game.turn === 0 ? '🌱 Your move — tap a glowing row on your side.' : '🤖 The Rival Gardener is sowing…');
+    msg = game.turn === 0 ? '🌱 Your move — tap a glowing row on your side.' : '🤖 The Rival Gardener is sowing…';
   } else {
-    setMessage(game.turn === 0 ? '🧑‍🌾 Gardener 1 (South) — tap a glowing row.' : '🧑‍🌾 Gardener 2 (North) — tap a glowing row.');
+    msg = game.turn === 0 ? '🧑‍🌾 Gardener 1 (South) — tap a glowing row.' : '🧑‍🌾 Gardener 2 (North) — tap a glowing row.';
   }
+  if (currentHint && (mode === '2p' || game.turn === 0)){
+    msg += ' 💡 Hint: the blue-ringed row ' + currentHint.reason + '.';
+  }
+  setMessage(msg);
 }
 
 function onPitTap(i){
@@ -443,7 +527,15 @@ function afterMove(r){
     setMessage('🌻 Harvest complete!');
     return;
   }
-  if (r.captured > 0) setMessage('🎯 Capture! ' + r.captured + ' seeds straight into the basket!');
+  if (r.captured > 0){
+    setMessage('🎯 Capture! ' + r.captured + ' seeds straight into the basket!');
+    var storeEl = document.getElementById(r.mover === 0 ? 'store-bottom' : 'store-top');
+    if (storeEl){
+      storeEl.classList.remove('haul'); void storeEl.offsetWidth; storeEl.classList.add('haul');
+      floatChip(storeEl, '🎯 +' + r.captured);
+    }
+    tick(740); setTimeout(function(){ tick(988); }, 110);
+  }
   else if (r.extraTurn) setMessage('🌟 Last seed in the basket — sow again!');
   else turnPrompt();
   maybeAI();
@@ -494,9 +586,58 @@ function sowEvaluateMove(state, pit, sharp){
   }
   return score;
 }
+/* Master Gardener: two-ply. Scores every move with the Sharp
+   heuristics, then subtracts most of the rival's best reply —
+   it plays the move AND the answer to the move. */
+function sowMasterScore(state, pit){
+  var p = state.turn;
+  var mine = sowEvaluateMove(state, pit, true);
+  var r = sowApplyMove(state, pit);
+  if (r.over) return mine + (r.winner === p ? 40 : (r.winner === -1 ? 2 : -40));
+  var reply = { board: r.board, turn: 1 - p, over: false, winner: null };
+  var replies = sowLegalMoves(reply, 1 - p);
+  var best = -Infinity;
+  for (var q = 0; q < replies.length; q++){
+    var s = sowEvaluateMove(reply, replies[q], true);
+    if (s > best) best = s;
+  }
+  if (best === -Infinity) best = 0;
+  return mine - best * 0.85;
+}
+/* Teaching hint: the move the heuristics like best for whoever is
+   to move, with the plain-language reason it likes it. */
+function sowBestHint(state){
+  var p = state.turn;
+  var moves = sowLegalMoves(state, p);
+  if (!moves.length) return null;
+  var best = null, bestScore = -Infinity, bestR = null;
+  for (var k = 0; k < moves.length; k++){
+    var s = sowEvaluateMove(state, moves[k], false);
+    if (s > bestScore){ bestScore = s; best = moves[k]; bestR = sowApplyMove(state, moves[k]); }
+  }
+  var reason;
+  if (bestR.captured > 0) reason = 'captures ' + bestR.captured + ' seeds into the basket';
+  else if (bestR.extraTurn) reason = 'lands its last seed in the basket — a free turn';
+  else if (bestR.over && bestR.winner === p) reason = 'ends the season ahead';
+  else {
+    var banked = bestR.board[sowStoreIdx(p)] - state.board[sowStoreIdx(p)];
+    reason = banked > 0
+      ? 'banks ' + banked + ' seed' + (banked === 1 ? '' : 's') + ' in the basket'
+      : 'keeps the rows balanced and ripens a capture for later';
+  }
+  return { pit: best, reason: reason };
+}
 function sowChooseAiMove(state, difficulty){
   var moves = sowLegalMoves(state, state.turn);
   if (!moves.length) return null;
+  if (difficulty === 'master'){
+    var mb = null, ms = -Infinity;
+    for (var k = 0; k < moves.length; k++){
+      var sc = sowMasterScore(state, moves[k]);
+      if (sc > ms){ ms = sc; mb = moves[k]; }
+    }
+    return mb;
+  }
   var sharp = difficulty === 'hard';
   var best = null, bestScore = -Infinity;
   for (var k = 0; k < moves.length; k++){
@@ -529,12 +670,25 @@ function setDiff(d){
   difficulty = d;
   document.getElementById('diffEasy').classList.toggle('on', d === 'easy');
   document.getElementById('diffHard').classList.toggle('on', d === 'hard');
+  document.getElementById('diffMaster').classList.toggle('on', d === 'master');
   newGame();
 }
 document.getElementById('modeAI').addEventListener('click', function(){ setMode('ai'); });
 document.getElementById('mode2P').addEventListener('click', function(){ setMode('2p'); });
 document.getElementById('diffEasy').addEventListener('click', function(){ setDiff('easy'); });
 document.getElementById('diffHard').addEventListener('click', function(){ setDiff('hard'); });
+document.getElementById('diffMaster').addEventListener('click', function(){ setDiff('master'); });
+var hintBtn = document.getElementById('hintBtn');
+function paintHint(){ hintBtn.textContent = hintMode ? '💡 Hints: On' : '💡 Hints: Off'; }
+hintBtn.addEventListener('click', function(){
+  hintMode = !hintMode;
+  try { localStorage.setItem('sowandreap.hints', hintMode ? '1' : '0'); } catch(e){}
+  paintHint();
+  render(game.board);
+  turnPrompt();
+  if (hintMode) tick(700);
+});
+paintHint();
 document.getElementById('newGame').addEventListener('click', newGame);
 document.getElementById('playAgain').addEventListener('click', newGame);
 var muteBtn = document.getElementById('muteBtn');
